@@ -27,11 +27,11 @@ Subsystems in `Modell.slx` (German block names in brackets):
 | **Set speed** (`Sollgeschwindigkeit`) | Constant `v = 33.33 m/s`. |
 | **PID Controller** | Speed controller, parameters P = 0, I ≈ 5.516, D ≈ 0.939, filter N ≈ 4.492. Output: motor voltage `Uind`. |
 | **Motor torque** (`Motordrehmoment`) | DC motor: dM/dt = (K2/L)·Uind − (R/L)·M − (K1·K2·i/(L·r))·v |
-| **Vehicle dynamics** (`Geschwindigkeitsregelung`) | Drive force M·i·η/r minus the resistance forces F_St, divided by the mass m. The acceleration is limited to ±4 m/s² and integrated to the speed `v_cruise`. A manual switch turns the disturbance forces on/off. |
+| **Vehicle dynamics** (`Geschwindigkeitsregelung`) | Drive force M·i·η/r minus the resistance forces F_St, divided by the mass m. The acceleration is limited to ±4 m/s² by a 1-D lookup table (linear in between) and integrated to the speed `v_cruise`. A manual switch turns the disturbance forces on/off. |
 | **Disturbances** (`Störgrößen`) | Sum of the driving resistances F_St (see below). The road slope comes either from a slope profile (Signal Builder) or from the constant `alpha`, selected by a manual switch. |
 | **Target vehicle** (`vziel`) | Speed profile of the vehicle ahead (Signal Builder). |
-| **Distance** (`Abstand`) | Relative distance x_rel = ∫v_target dt − ∫v dt. Outputs `x_rel − dsoll` and `x_rel`. |
-| **ACC** | Commanded acceleration a = (x_rel − dsoll)/taud + (v_target − v), limited to ±4 m/s², integrated to `v_ACC` and limited to ±33.33 m/s. |
+| **Distance** (`Abstand`) | Relative distance x_rel = ∫v_target dt − ∫v dt. The target vehicle integrator starts at `dsoll`, so the vehicle ahead starts 50 m in front. Outputs `x_rel − dsoll` and `x_rel`. |
+| **ACC** | Commanded acceleration a = (x_rel − dsoll)/taud + (v_target − v), limited to ±4 m/s² by a 1-D lookup table (linear in between), integrated to `v_ACC` and limited to ±33.33 m/s by a second lookup table. |
 | **Mode selector** (`v`) | Switch with threshold `dsoll`: if x_rel ≥ dsoll the cruise control speed is used, otherwise the ACC speed. A transport delay of 0.15 s follows. The result is the ego speed `v`, which is fed back to all subsystems. |
 | **Scope1** | Shows x_rel, v, v_target and the set speed. |
 
@@ -42,7 +42,7 @@ Subsystems in `Modell.slx` (German block names in brackets):
 | Air drag FL | 0.5 · 1.25 · cw · A · v² |
 | Rolling resistance FR | m · g · ir |
 | Slope force FS | m · g · α (α in rad, small-angle approximation) |
-| Acceleration force FB | λ · m · dv/dt |
+| Additional inertia of rotating parts FB | (λ − 1) · m · dv/dt (the translational part m is already in the vehicle dynamics, so the total effective mass is λ·m) |
 | **Total F_St** | FL + FR + FS + FB |
 
 ### Parameters (`Parameter.m`)
@@ -66,7 +66,8 @@ Subsystems in `Modell.slx` (German block names in brackets):
 | `taud` | 5 s | ACC time constant |
 | `dsoll` | 50 m | Desired distance to the vehicle ahead |
 
-The simulation runs for **120 s** with the `ode45` solver.
+The simulation runs for **120 s** with the `ode45` solver. The relative distance starts at
+x_rel = `dsoll` = 50 m, so the model begins in cruise control mode.
 
 ### Analysis in `Parameter.m`
 

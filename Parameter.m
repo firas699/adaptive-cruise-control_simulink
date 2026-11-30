@@ -8,7 +8,7 @@ v=33.33;
 
 %------------------------<Fahrzeugdaten>--------------------%
 
-% Drehmassenzuschlafgsfaktor 
+% Drehmassenzuschlagsfaktor
 lambda=1.3; 
 % Cw-Wert 
 cw=0.3; 
@@ -35,7 +35,7 @@ n=0.8;
 
 % Rollreibungskoeffizient zwischen Reifen und Fahrbahn
 ir=0.015; 
-% Steigunswert in Grad
+% Steigungswert in Grad
 alpha=6;            
 % Erdbeschleunigung 
 g=9.81;

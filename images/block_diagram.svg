@@ -61,9 +61,10 @@
   <g fill="#222" text-anchor="middle">
     <text x="85" y="126">Target vehicle</text><text x="85" y="142" font-size="11">v_target (Signal Builder)</text>
     <text x="440" y="118" font-weight="bold">Distance</text>
-    <text x="440" y="140" font-size="11">x_rel = ∫v_target − ∫v</text>
-    <text x="440" y="160" font-size="11">outputs x_rel − d_soll</text>
-    <text x="440" y="175" font-size="11">and x_rel</text>
+    <text x="440" y="138" font-size="11">x_rel = d_soll</text>
+    <text x="440" y="152" font-size="11">+ ∫(v_target − v) dt</text>
+    <text x="440" y="174" font-size="11">outputs x_rel − d_soll</text>
+    <text x="440" y="188" font-size="11">and x_rel</text>
     <text x="685" y="108" font-weight="bold">ACC</text>
     <text x="685" y="128" font-size="11">a = (x_rel − d_soll)/τ_d + (v_target − v)</text>
     <text x="685" y="145" font-size="11">a limited to ±4 m/s²</text>
