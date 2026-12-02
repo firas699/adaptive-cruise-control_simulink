@@ -5,7 +5,7 @@ The ego vehicle holds a set speed of **33.33 m/s (120 km/h)**. When it comes clo
 desired distance to a vehicle driving ahead, it switches to ACC mode and adapts its speed to
 keep the gap.
 
-The model was created in the *FuA lab* (control engineering modelling) by Firas Ben Fraj and
+The model was created by Firas Ben Fraj and
 Kevin Mehr.
 
 ![Block diagram of the cruise control with ACC](images/block_diagram.svg)
@@ -14,9 +14,10 @@ Kevin Mehr.
 
 | File | Description |
 |---|---|
-| [`Parameter.m`](Parameter.m) | Vehicle, environment and ACC parameters; transfer functions, pole-zero maps and Bode diagrams. |
+| [`Parameter.m`](Parameter.m) | Vehicle, environment and ACC parameters; transfer functions, optional pole-zero maps and Bode diagrams (`plots` switch). |
+| [`Start.m`](Start.m) | Start script: changes into the project folder, clears the workspace, loads the parameters, opens and simulates the model. |
 | [`Modell.slx`](Modell.slx) | Simulink model (created with MATLAB **R2022b**). |
-| [`images/`](images) | Figures used in this README. |
+| [`images/`](images) | Figures used in this README (block diagram, Scope1 result). |
 
 ## Model description
 
@@ -67,7 +68,8 @@ Subsystems in `Modell.slx` (German block names in brackets):
 | `dsoll` | 50 m | Desired distance to the vehicle ahead |
 
 The simulation runs for **120 s** with the `ode45` solver. The relative distance starts at
-x_rel = `dsoll` = 50 m, so the model begins in cruise control mode.
+x_rel = `dsoll` = 50 m, so the model begins in cruise control mode. The ego vehicle starts
+at rest (v = 0 m/s) and accelerates with the limit of 4 m/s².
 
 ### Analysis in `Parameter.m`
 
@@ -75,6 +77,7 @@ x_rel = `dsoll` = 50 m, so the model begins in cruise control mode.
 - Open loop (K = 1): `G0 = K·K2·i·n / (s·(s + 53.6))`, discretised with `c2d(G0, 0.1)`
 - Figures 1–2: pole-zero maps of `G` and `Gz`
 - Figures 3–4: Bode diagrams of `G0` and `G0z`
+- The figures are only drawn if `plots = true` is set at the top of `Parameter.m` (default: `false`, so that no figures open at every simulation start).
 
 ## Requirements
 
@@ -83,17 +86,62 @@ x_rel = `dsoll` = 50 m, so the model begins in cruise control mode.
 
 ## Usage
 
-1. Open MATLAB and change into this folder.
-2. Run the parameter script so that all variables exist in the workspace:
+The model reads all its parameters from the MATLAB base workspace. If `Parameter.m` has not
+been run first, Simulink reports errors such as *Unrecognized function or variable 'lambda'*
+(or `v`, `taud`, `dsoll`, `n`, `K2`).
+
+**Quick start (also works in MATLAB Online):**
+
+1. Put `Modell.slx`, `Parameter.m` and `Start.m` into one folder.
+2. Open that folder in MATLAB (in MATLAB Online: double-click the folder in the *Files* panel, or `cd` into it).
+3. Run:
    ```matlab
-   Parameter
+   Start
    ```
-3. Open the model and start the simulation:
-   ```matlab
-   open_system('Modell')
-   sim('Modell')
-   ```
-4. Double-click **Scope1** to compare the ego speed, the target vehicle speed and the distance.
+   `Start.m` changes into its own folder, clears the workspace (so that old variables such as
+   `i` or `m` cannot collide with the model parameters), runs `Parameter`, opens `Modell`
+   and simulates it.
+
+**Manual start:**
+
+```matlab
+Parameter
+open_system('Modell')
+sim('Modell')
+```
+
+Then double-click **Scope1** to compare the ego speed, the target vehicle speed and the distance.
+
+Optional: to load the parameters automatically, enter `Parameter` under
+*Modeling → Model Settings → Model Properties → Callbacks → InitFcn*.
+
+## Simulation result
+
+![Scope1: distance and speeds over 120 s](images/scope1_result.png)
+
+What the scope shows (120 s, speed in m/s, distance in m):
+
+- **0–12 s:** the ego vehicle accelerates from rest at the 4 m/s² limit. The speed overshoots the
+  set speed (peak ≈ 46 m/s) and settles at 33.33 m/s after about 20 s, while the distance to the vehicle ahead grows.
+- **20–46 s:** the vehicle ahead slows down to ≈ 22 m/s. The distance shrinks and falls below
+  `dsoll`, but the ego speed stays at 33.33 m/s until about 46 s, so the distance becomes negative
+  (the model does not stop at x_rel = 0).
+- **From ≈ 47 s:** ACC takes over, the ego vehicle brakes and follows the target; the distance
+  converges to `dsoll` = 50 m.
+- **≈ 87.5 s and ≈ 98 s:** short speed spikes occur, and the distance drops by about 20–25 m each time.
+
+## Known limitations
+
+These points are observations from the simulation, not intended behaviour:
+
+- **Late ACC reaction.** The ACC speed `v_ACC` is integrated continuously, also while the cruise
+  control is active, and it is limited to 33.33 m/s. A likely consequence is that it needs a long time to
+  leave this limit once the gap becomes too small (similar to integrator windup), so the ego vehicle brakes late.
+- **Negative distance.** The model has no collision handling, so x_rel can become negative (≈ 38–54 s).
+- **Speed spikes.** At the mode switch (x_rel crossing `dsoll`) the speed `v` shows short spikes
+  above 100 m/s; since the distance is the integral of the speeds, they appear as steps in x_rel.
+  The exact cause has not been analysed yet.
+- **Start-up overshoot.** The PID controller (P = 0) overshoots the set speed at start.
 
 ## License
 
