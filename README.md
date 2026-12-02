@@ -5,8 +5,7 @@ The ego vehicle holds a set speed of **33.33 m/s (120 km/h)**. When it comes clo
 desired distance to a vehicle driving ahead, it switches to ACC mode and adapts its speed to
 keep the gap.
 
-The model was created by Firas Ben Fraj and
-Kevin Mehr.
+The model was created by Firas Ben Fraj.
 
 ![Block diagram of the cruise control with ACC](images/block_diagram.svg)
 
